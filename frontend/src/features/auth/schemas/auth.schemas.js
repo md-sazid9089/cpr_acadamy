@@ -30,7 +30,7 @@ export const registerSchema = z
     password: passwordSchema,
     confirmPassword: z.string(),
     acceptTerms: z.literal(true, {
-      errorMap: () => ({ message: 'Please accept the terms to continue' }),
+      error: 'Please accept the terms to continue',
     }),
   })
   .refine((values) => values.password === values.confirmPassword, {

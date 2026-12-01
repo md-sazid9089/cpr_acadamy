@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 import { one } from '../db.js';
-import { audit, ensure, uuid, text, pageQuery } from '../http.js';
+import { audit, ensure, uuid, text, pageQuery, partialFields } from '../http.js';
 import { requireCourseAccess, webUrl } from './courses.js';
 import { reviseAttemptScore } from './result-revisions.js';
 import { resultsReleaseAt, resultsReleased } from './result-release.js';
@@ -489,7 +489,7 @@ export function examRoutes(route, database) {
     }
   }
   route('POST', '/admin/exams', { auth: 'admin', body: examFields }, request => saveExam(request, true));
-  route('PATCH', '/admin/exams/:id', { auth: 'admin', body: examFields.partial() }, request => saveExam(request, false));
+  route('PATCH', '/admin/exams/:id', { auth: 'admin', body: partialFields(examFields) }, request => saveExam(request, false));
   route('DELETE', '/admin/exams/:id', { auth: 'admin' }, async request => database.transaction(async transaction => {
     const exam = await one(transaction, 'SELECT id FROM exams WHERE id=$1 FOR UPDATE', [request.params.id]);
     ensure(exam, 404, 'NOT_FOUND', 'Exam not found.');

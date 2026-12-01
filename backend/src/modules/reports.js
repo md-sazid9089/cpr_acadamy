@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { one } from '../db.js';
-import { audit, ensure, pageQuery, text } from '../http.js';
+import { audit, ensure, pageQuery, text, partialFields } from '../http.js';
 import { paymentDto } from './billing.js';
 
 const announcementFields = z.object({
@@ -56,7 +56,7 @@ export function reportRoutes(route, database) {
     });
   }
   route('POST', '/admin/announcements', { auth: 'admin', body: announcementFields }, request => saveAnnouncement(request, true));
-  route('PATCH', '/admin/announcements/:id', { auth: 'admin', body: announcementFields.partial() }, request => saveAnnouncement(request, false));
+  route('PATCH', '/admin/announcements/:id', { auth: 'admin', body: partialFields(announcementFields) }, request => saveAnnouncement(request, false));
   route('DELETE', '/admin/announcements/:id', { auth: 'admin' }, async request => database.transaction(async transaction => {
     const removed = await one(transaction, 'DELETE FROM announcements WHERE id=$1 RETURNING id', [request.params.id]);
     ensure(removed, 404, 'NOT_FOUND', 'Announcement not found.');

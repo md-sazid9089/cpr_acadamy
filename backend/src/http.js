@@ -1,7 +1,16 @@
 import { z } from 'zod';
 import { one } from './db.js';
 import { digestToken } from './security.js';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+
+const inputSchema = schema => z.toJSONSchema(schema, { target: 'openapi-3.0', io: 'input', unrepresentable: 'any' });
+
+// PATCH must keep omitted fields absent. Zod 4 applies defaults through
+// optional(), so remove each field's creation default for partial updates.
+export const partialFields = schema => schema.partial().extend(Object.fromEntries(
+  Object.entries(schema.shape).map(([key, field]) => [key,
+    (field instanceof z.ZodDefault ? field.removeDefault() : field).optional(),
+  ]),
+));
 
 export class ApiError extends Error {
   /** @param {string} [details.reason] machine-readable detail, e.g. the account status behind ACCOUNT_NOT_ACTIVE */
@@ -54,9 +63,9 @@ export function installRoutes(app, database, config, contract) {
       responses: { 200: { description: 'Successful response' }, 400: { description: 'Validation error' }, 401: { description: 'Missing or invalid session' }, 403: { description: 'Insufficient access' }, 409: { description: 'Conflicting state' }, 503: { description: 'Dependency unavailable' } },
       parameters: [...url.matchAll(/:([A-Za-z]+)/g)].map(match => ({ name: match[1], in: 'path', required: true, schema: { type: 'string' } })),
     };
-    if (options.body) operation.requestBody = { required: true, content: { 'application/json': { schema: zodToJsonSchema(options.body, { target: 'openApi3', $refStrategy: 'none' }) } } };
+    if (options.body) operation.requestBody = { required: true, content: { 'application/json': { schema: inputSchema(options.body) } } };
     if (options.query) {
-      const querySchema = zodToJsonSchema(options.query, { target: 'openApi3', $refStrategy: 'none' });
+      const querySchema = inputSchema(options.query);
       operation.parameters.push(...Object.entries(querySchema.properties || {}).map(([name, schema]) => ({ name, in: 'query', required: querySchema.required?.includes(name) || false, schema })));
     }
     if (url === '/payments/initiate') operation.parameters.push({ name: 'Idempotency-Key', in: 'header', required: true, schema: { type: 'string', minLength: 8, maxLength: 128 } });

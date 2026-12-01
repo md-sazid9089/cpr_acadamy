@@ -1,0 +1,68 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_WHATSAPP_NUMBER: ${VITE_WHATSAPP_NUMBER:-8801898938981}
+        VITE_ADMIN_GATE_PATH: ${VITE_ADMIN_GATE_PATH:-staff-access}
+    restart: unless-stopped
+    expose:
+      - "8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    expose:
+      - "3001"
+    environment:
+      NODE_ENV: production
+      DATABASE_MODE: postgres
+      DATABASE_URL: postgresql://cpr:${POSTGRES_PASSWORD}@postgres:5432/cpr
+      DATABASE_POOL_MAX: "10"
+      TOKEN_SECRET: ${TOKEN_SECRET}
+      ADMIN_GATE_KEY: ${ADMIN_GATE_KEY}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      TRUST_PROXY: "true"
+      TRUST_PROXY_HOPS: "1"
+      WORKER_MODE: embedded
+      SMS_MODE: ${SMS_MODE:-disabled}
+      REVE_SMS_API_KEY: ${REVE_SMS_API_KEY:-}
+      REVE_SMS_SECRET_KEY: ${REVE_SMS_SECRET_KEY:-}
+      REVE_SMS_CALLER_ID: ${REVE_SMS_CALLER_ID:-}
+      REVE_SMS_BASE_URL: ${REVE_SMS_BASE_URL:-https://smpp.revesms.com:7790}
+      SMS_WEBHOOK_URL: ${SMS_WEBHOOK_URL:-}
+      SMS_WEBHOOK_TOKEN: ${SMS_WEBHOOK_TOKEN:-}
+      EMAIL_MODE: ${EMAIL_MODE:-disabled}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
+      UPLOAD_DIR: /app/public/uploads
+      SKIP_PHONE_VERIFICATION: "false"
+    volumes:
+      - uploads:/app/public/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cpr
+      POSTGRES_DB: cpr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cpr -d cpr"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres-data:
+  uploads:

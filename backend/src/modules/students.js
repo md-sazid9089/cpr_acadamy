@@ -50,7 +50,7 @@ function complaintDto(row) {
 export function studentRoutes(route, database, config) {
   route('GET', '/me/enrollments', { auth: 'active' }, request => myCourses(database, request.auth.user_id));
   route('GET', '/me/profile', { auth: 'active' }, async request => profileDto(await one(database, 'SELECT * FROM users WHERE id=$1', [request.auth.user_id])));
-  route('PATCH', '/me/profile', { auth: 'active', body: z.object({ section: z.enum(['basic', 'contact', 'address']), values: z.record(z.unknown()) }).strict() }, async request => database.transaction(async transaction => {
+  route('PATCH', '/me/profile', { auth: 'active', body: z.object({ section: z.enum(['basic', 'contact', 'address']), values: z.record(z.string(), z.unknown()) }).strict() }, async request => database.transaction(async transaction => {
     const user = await one(transaction, 'SELECT * FROM users WHERE id=$1 FOR UPDATE', [request.auth.user_id]);
     const { section } = request.body;
     const values = profileSchemas[section].parse(request.body.values);

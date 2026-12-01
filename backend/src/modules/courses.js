@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { one } from '../db.js';
-import { ensure, uuid, text, pageQuery, audit, ApiError } from '../http.js';
+import { ensure, uuid, text, pageQuery, audit, ApiError, partialFields } from '../http.js';
 import { signContentToken, verifyContentToken } from '../security.js';
 import { releasedSql } from './result-release.js';
 import { BlockedAddressError, isAllowedMediaUrl, safeFetch } from '../safe-fetch.js';
@@ -477,7 +477,7 @@ export function courseRoutes(route, database, config) {
     });
   }
   route('POST', '/admin/courses', { auth: 'admin', body: courseFields }, request => saveCourse(request, true));
-  route('PATCH', '/admin/courses/:id', { auth: 'admin', body: courseFields.partial() }, request => saveCourse(request, false));
+  route('PATCH', '/admin/courses/:id', { auth: 'admin', body: partialFields(courseFields) }, request => saveCourse(request, false));
   // Deletes a course with everything inside it, but only while no student has touched it: enrolments,
   // payments, attempts, reviews and notes are records the academy must keep, so such a course can only be unpublished.
   route('DELETE', '/admin/courses/:id', { auth: 'admin' }, async request => database.transaction(async transaction => {
@@ -538,7 +538,7 @@ export function courseRoutes(route, database, config) {
       });
     }
     route('POST', `/admin/${kind}`, { auth: 'admin', body: schema }, request => save(request, true));
-    route('PATCH', `/admin/${kind}/:id`, { auth: 'admin', body: schema.partial() }, request => save(request, false));
+    route('PATCH', `/admin/${kind}/:id`, { auth: 'admin', body: partialFields(schema) }, request => save(request, false));
     route('DELETE', `/admin/${kind}/:id`, { auth: 'admin' }, async request => database.transaction(async transaction => {
       // A lesson somebody has already completed is kept (as a draft) so their progress survives.
       const removed = await one(transaction, video
@@ -577,7 +577,7 @@ export function courseRoutes(route, database, config) {
     });
   }
   route('POST', '/admin/chapters', { auth: 'admin', body: chapterFields }, request => saveChapter(request, true));
-  route('PATCH', '/admin/chapters/:id', { auth: 'admin', body: chapterFields.partial() }, request => saveChapter(request, false));
+  route('PATCH', '/admin/chapters/:id', { auth: 'admin', body: partialFields(chapterFields) }, request => saveChapter(request, false));
   route('DELETE', '/admin/chapters/:id', { auth: 'admin' }, async request => database.transaction(async transaction => {
     // Lessons in the chapter are kept; they just fall back to "Uncategorized" (chapter_id is ON DELETE SET NULL).
     const removed = await one(transaction, 'DELETE FROM chapters WHERE id=$1 RETURNING id', [request.params.id]);

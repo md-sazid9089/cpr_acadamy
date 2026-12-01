@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { one } from '../db.js';
-import { ensure, text, pageQuery, audit } from '../http.js';
+import { ensure, text, pageQuery, audit, partialFields } from '../http.js';
 
 /** A path on this site: an upload the admin made here (/api/media/...) or one of the site's own images (/assets/...). */
 const sitePath = /^\/(?!\/)[A-Za-z0-9_\-./%]{1,500}$/;
@@ -71,7 +71,7 @@ export function galleryRoutes(route, database, config) {
     });
   }
   route('POST', '/admin/gallery', { auth: 'admin', body: fields }, request => save(request, true));
-  route('PATCH', '/admin/gallery/:id', { auth: 'admin', body: fields.partial() }, request => save(request, false));
+  route('PATCH', '/admin/gallery/:id', { auth: 'admin', body: partialFields(fields) }, request => save(request, false));
   route('DELETE', '/admin/gallery/:id', { auth: 'admin' }, async request => database.transaction(async transaction => {
     const removed = await one(transaction, 'DELETE FROM gallery_photos WHERE id=$1 RETURNING id', [request.params.id]);
     ensure(removed, 404, 'NOT_FOUND', 'Photo not found.');

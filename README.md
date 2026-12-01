@@ -319,6 +319,7 @@ GitHub Actions ([.github/workflows/backend.yml](.github/workflows/backend.yml)) 
 
 ## Deployment
 
+- **VPS / Coolify:** production Docker Compose setup with tests, builds and automatic deployment from `main`. See [DEPLOY-VPS.md](DEPLOY-VPS.md).
 - **Vercel (recommended):** two projects from this repository, `frontend` and `backend`, with Neon PostgreSQL and Cloudinary. Follow [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md) step by step.
 - **Docker:** `backend/Dockerfile` builds a standalone API image on port 3001 with a `/api/ready` health check. Run `npm run db:migrate` before starting, and set `WORKER_MODE=embedded` or run a second container with `node scripts/worker.js`.
 

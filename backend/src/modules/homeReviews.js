@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { one } from '../db.js';
-import { ensure, uuid, audit } from '../http.js';
+import { ensure, uuid, audit, partialFields } from '../http.js';
 
 export const HOME_REVIEW_LIMIT = 12;
 
@@ -37,7 +37,7 @@ export function homeReviewRoutes(route, database) {
     return dto(saved);
   }));
 
-  route('PATCH', '/admin/home-reviews/:id', { auth: 'admin', body: fields.partial() }, async request => database.transaction(async transaction => {
+  route('PATCH', '/admin/home-reviews/:id', { auth: 'admin', body: partialFields(fields) }, async request => database.transaction(async transaction => {
     const existing = await one(transaction, 'SELECT * FROM home_reviews WHERE id=$1 FOR UPDATE', [request.params.id]);
     ensure(existing, 404, 'NOT_FOUND', 'Review not found.');
     const next = { name: existing.name, role: existing.role, quote: existing.quote, rating: existing.rating, isPublished: existing.is_published, ...request.body };
