@@ -2,7 +2,7 @@
  * Manual payment settings for the student payment page.
  *
  * The academy's wallet numbers are not stored in the database, so they come from the build
- * settings (Vercel → frontend → Environment Variables) and fall back to a placeholder.
+ * settings (Vercel → frontend → Environment Variables) with local defaults.
  * Set VITE_BKASH_NUMBER and VITE_NAGAD_NUMBER to the real receiving numbers.
  */
 export const WALLETS = [
@@ -10,7 +10,7 @@ export const WALLETS = [
     id: 'bkash',
     name: 'বিকাশ',
     sub: 'bKash · Send Money',
-    number: import.meta.env?.VITE_BKASH_NUMBER || '01700-000000',
+    number: import.meta.env?.VITE_BKASH_NUMBER || '01675226753',
     accountType: 'পার্সোনাল',
     app: 'বিকাশ',
     // Tailwind needs whole class names, so each wallet carries its own.
