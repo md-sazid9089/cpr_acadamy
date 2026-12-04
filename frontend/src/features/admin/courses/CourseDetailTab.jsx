@@ -40,6 +40,7 @@ function toForm(course) {
   return {
     title: course.title ?? '',
     subtitle: course.subtitle ?? '',
+    isFeatured: Boolean(course.isFeatured),
     batchGroup: course.batchGroup ?? '',
     newBatchGroup: '',
     batchType: course.batchType ?? '',
@@ -72,6 +73,7 @@ function toPayload(form) {
   return {
     title: form.title.trim(),
     subtitle: form.subtitle.trim(),
+    isFeatured: form.isFeatured,
     batchGroup: form.batchGroup || null,
     batchType: form.batchType || null,
     session: form.session || null,
@@ -284,6 +286,20 @@ export default function CourseDetailTab() {
             <option value={OTHER}>Other (create a new batch group)</option>
           </Select>
         </div>
+        <label className="flex cursor-pointer items-start gap-3 text-sm text-stone-700 dark:text-brand-200">
+          <input
+            type="checkbox"
+            checked={form.isFeatured}
+            onChange={(event) => setForm((previous) => ({ ...previous, isFeatured: event.target.checked }))}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+          />
+          <span>
+            <span className="block font-semibold text-stone-900 dark:text-white">Feature this course on the homepage</span>
+            <span className="mt-0.5 block text-xs text-stone-500 dark:text-brand-200">
+              Featured courses appear in the homepage course grid when the course is published.
+            </span>
+          </span>
+        </label>
         {form.batchGroup === OTHER && (
           <Input
             label="New batch group name"
