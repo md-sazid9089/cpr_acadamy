@@ -186,7 +186,7 @@ export default function Testimonials() {
 
       <div className="container-page relative z-10 space-y-16 sm:space-y-20">
         {/* ═══════════════════════════════════════════════════════════════
-            Written Student Reviews (শিক্ষার্থীদের বিশ্বাসের গল্প!)
+            Written Student Reviews (চিকিৎসকবৃন্দের বিশ্বাসের গল্প!)
             ═══════════════════════════════════════════════════════════════ */}
         <div>
           {/* Header */}
@@ -195,7 +195,7 @@ export default function Testimonials() {
               className="text-2xl font-extrabold tracking-tight text-brand-900 sm:text-3xl lg:text-4xl dark:text-white"
               lang="bn"
             >
-              শিক্ষার্থীদের বিশ্বাসের গল্প!
+              চিকিৎসকবৃন্দের বিশ্বাসের গল্প!
             </h2>
             <p
               className="mt-2 text-xs font-medium text-stone-600 sm:text-sm dark:text-brand-200"

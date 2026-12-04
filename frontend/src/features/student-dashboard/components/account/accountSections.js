@@ -39,7 +39,7 @@ export const ACCOUNT_SECTIONS = [
       { key: 'mobile', label: 'Mobile', type: 'text' },
       { key: 'email', label: 'Email', type: 'text' },
       { key: 'medicalCollege', label: 'Medical College', type: 'text' },
-      { key: 'facebookId', label: 'Facebook ID', type: 'text', optional: true },
+      { key: 'facebookId', label: 'Facebook URL', type: 'text', optional: true },
     ],
   },
   {

@@ -8,9 +8,22 @@ import Button from '@/components/ui/Button.jsx';
 import FormError from '@/components/ui/FormError.jsx';
 import { applyServerErrors } from '@/lib/form-errors';
 
+function isFacebookUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:'
+      && (url.hostname === 'facebook.com' || url.hostname.endsWith('.facebook.com'))
+      && !url.port
+      && !url.username
+      && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Build the validation schema from the section's field list. Required fields
- * must be non-empty; optional ones may be blank. Email gets a format check.
+ * must be non-empty; optional ones may be blank. Email and Facebook URL get format checks.
  */
 function buildSchema(fields) {
   return z.object(
@@ -25,6 +38,15 @@ function buildSchema(fields) {
               .min(1, 'Email is required.')
               .email('Enter a valid email address.'),
           ];
+        }
+        if (field.key === 'facebookId') {
+          const facebookUrl = z
+            .string()
+            .trim()
+            .url('Enter a valid Facebook URL.')
+            .max(300)
+            .refine(isFacebookUrl, 'Enter an HTTPS Facebook URL, such as https://www.facebook.com/');
+          return [field.key, field.optional ? z.union([z.literal(''), facebookUrl]) : facebookUrl];
         }
         const base = z.string().trim();
         return [
@@ -166,7 +188,9 @@ export default function EditSectionModal({ open, onClose, section, values, onSav
               key={field.key}
               id={`edit-${field.key}`}
               label={field.label}
-              type={field.type === 'date' ? 'date' : 'text'}
+              type={field.key === 'facebookId' ? 'url' : field.type === 'date' ? 'date' : 'text'}
+              placeholder={field.key === 'facebookId' ? 'https://www.facebook.com/' : undefined}
+              maxLength={field.key === 'facebookId' ? 300 : undefined}
               required={!field.optional}
               error={error}
               containerClassName={spanFull ? 'sm:col-span-2' : undefined}

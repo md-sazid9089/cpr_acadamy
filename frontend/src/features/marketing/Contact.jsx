@@ -12,7 +12,9 @@ import { sleep } from '@/lib/utils';
 
 const contactSchema = z.object({
   fullName: fullNameSchema,
-  mobile: bdMobileSchema,
+  mobile: z.string().trim()
+    .transform((value) => (value.startsWith('+880') ? `0${value.slice(4)}` : value))
+    .pipe(bdMobileSchema),
   email: optionalEmailSchema,
   interest: z.enum(['FCPS', 'BCS', 'MBBS', 'OTHER']),
   message: z.string().trim().min(10, 'Please write at least a sentence or two').max(1000),
@@ -24,8 +26,10 @@ const SOCIAL_LINKS = [
   { icon: FaTelegram, href: 'https://telegram.org', label: 'Telegram' },
 ];
 
+const internationalPhone = (mobile) => `+88${mobile.replace(/\D/g, '')}`;
+
 const CONTACT_CARDS = [
-  { icon: FaPhone, label: 'Contact No.', value: CONTACT.phone, href: `tel:${CONTACT.phone.replace(/\s/g, '')}` },
+  { icon: FaPhone, label: 'Contact No.', value: internationalPhone(CONTACT.phone), href: `tel:${internationalPhone(CONTACT.phone)}` },
   { icon: FaEnvelope, label: 'Email', value: CONTACT.email, href: `mailto:${CONTACT.email}` },
   { icon: FaRegClock, label: 'Opening Hours', value: CONTACT.hours },
   { icon: FaLocationDot, label: 'Address', value: CONTACT.address },
@@ -66,13 +70,13 @@ export default function Contact() {
               rel="noopener noreferrer"
               className="block text-xl font-bold text-brand-700 hover:underline dark:text-brand-400"
             >
-              {CONTACT.phone} (WhatsApp)
+              {internationalPhone(CONTACT.phone)} (WhatsApp)
             </a>
             <a
-              href={`tel:+88${CONTACT.phone2.replace(/\D/g, '')}`}
+              href={`tel:${internationalPhone(CONTACT.phone2)}`}
               className="block text-xl font-bold text-brand-700 hover:underline dark:text-brand-400"
             >
-              {CONTACT.phone2}
+              {internationalPhone(CONTACT.phone2)}
             </a>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-stone-600 dark:text-brand-200">
@@ -125,8 +129,10 @@ export default function Contact() {
                 <Input
                   label="Mobile number"
                   required
-                  inputMode="numeric"
-                  placeholder="01712345678"
+                  type="tel"
+                  inputMode="tel"
+                  maxLength={14}
+                  placeholder="+8801712345678"
                   error={errors.mobile?.message}
                   {...register('mobile')}
                 />

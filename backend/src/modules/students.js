@@ -6,9 +6,25 @@ import { enqueueSms } from '../sms.js';
 import { attachReviewer, paymentDto } from './billing.js';
 
 const profileValue = z.string().trim().max(300);
+const isFacebookUrl = value => {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:'
+      && (url.hostname === 'facebook.com' || url.hostname.endsWith('.facebook.com'))
+      && !url.port
+      && !url.username
+      && !url.password;
+  } catch {
+    return false;
+  }
+};
+const facebookUrl = z.union([
+  z.literal(''),
+  z.string().trim().max(300).url().refine(isFacebookUrl, 'Enter an HTTPS Facebook URL.'),
+]);
 const profileSchemas = {
   basic: z.object({ name: text.min(2).max(100).optional(), fatherName: profileValue.optional(), bmdcNo: profileValue.max(30).optional(), medicalSession: profileValue.optional(), dateOfBirth: z.union([z.string().date(), z.literal('')]).optional(), gender: profileValue.optional(), bloodGroup: profileValue.optional() }).strict(),
-  contact: z.object({ mobile: profileValue.optional(), email: z.union([z.string().email().max(254), z.literal('')]).optional(), medicalCollege: profileValue.max(120).optional(), facebookId: profileValue.optional() }).strict(),
+  contact: z.object({ mobile: profileValue.optional(), email: z.union([z.string().email().max(254), z.literal('')]).optional(), medicalCollege: profileValue.max(120).optional(), facebookId: facebookUrl.optional() }).strict(),
   address: z.object({ division: profileValue.optional(), district: profileValue.optional(), upazila: profileValue.optional(), presentAddress: profileValue.optional() }).strict(),
 };
 

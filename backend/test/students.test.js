@@ -14,6 +14,13 @@ test('student profile ownership, support thread lifecycle, approval transitions,
     assert.equal((await pending.request('GET', '/me/profile')).statusCode, 200);
     assert.equal((await student.request('PATCH', '/me/profile', { section: 'basic', values: { role: 'admin' } })).statusCode, 400);
     assert.equal((await student.request('PATCH', '/me/profile', { section: 'contact', values: { mobile: '01612345678' } })).statusCode, 400);
+    const facebookProfile = await student.request('PATCH', '/me/profile', { section: 'contact', values: { facebookId: 'https://www.facebook.com/example' } });
+    assert.equal(facebookProfile.statusCode, 200, facebookProfile.body);
+    assert.equal(facebookProfile.json().contact.facebookId, 'https://www.facebook.com/example');
+    for (const facebookId of ['not-a-url', 'https://example.com/profile', 'http://www.facebook.com/example']) {
+      assert.equal((await student.request('PATCH', '/me/profile', { section: 'contact', values: { facebookId } })).statusCode, 400);
+    }
+    assert.equal((await student.request('PATCH', '/me/profile', { section: 'contact', values: { facebookId: '' } })).statusCode, 200);
     const profile = await student.request('PATCH', '/me/profile', { section: 'basic', values: { name: 'Updated Student' } });
     assert.equal(profile.statusCode, 200, profile.body);
     assert.equal(profile.json().basic.name, 'Updated Student');
