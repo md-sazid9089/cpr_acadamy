@@ -18,9 +18,6 @@ const contactSchema = z.object({
   message: z.string().trim().min(10, 'Please write at least a sentence or two').max(1000),
 });
 
-// Same helpline number the footer already publishes, alongside the general contact line.
-const HELPLINE = '+88 01329 672052';
-
 const SOCIAL_LINKS = [
   { icon: FaFacebookF, href: 'https://facebook.com', label: 'Facebook' },
   { icon: FaYoutube, href: 'https://youtube.com', label: 'YouTube' },
@@ -64,16 +61,18 @@ export default function Contact() {
           <h1 className="text-2xl font-extrabold text-stone-900 sm:text-3xl dark:text-white">Contact Us</h1>
           <div className="mt-4 space-y-1.5">
             <a
-              href={`tel:${CONTACT.phone.replace(/\s/g, '')}`}
+              href={`https://wa.me/${CONTACT.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="block text-xl font-bold text-brand-700 hover:underline dark:text-brand-400"
             >
-              {CONTACT.phone}
+              {CONTACT.phone} (WhatsApp)
             </a>
             <a
-              href={`tel:${HELPLINE.replace(/\s/g, '')}`}
+              href={`tel:+88${CONTACT.phone2.replace(/\D/g, '')}`}
               className="block text-xl font-bold text-brand-700 hover:underline dark:text-brand-400"
             >
-              {HELPLINE}
+              {CONTACT.phone2}
             </a>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-stone-600 dark:text-brand-200">

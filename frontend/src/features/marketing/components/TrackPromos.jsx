@@ -23,7 +23,7 @@ const TRACK_CARDS = [
     illustration: '/assets/bg/Medical%20prescription-amico.svg',
     headline: 'MBBS Professional পরীক্ষার প্রস্তুতি নিন',
     cta: 'See Batches',
-    ctaTo: '/batches?group=bmdc-licensing',
+    ctaTo: '/batches?category=MBBS',
   },
   {
     id: 'guidance',

@@ -137,13 +137,7 @@ export const BATCH_GROUPS = Object.freeze([
   { id: 'mphil-diploma', label: 'M.Phil & Diploma', category: 'FCPS' },
   { id: 'mph', label: 'MPH', category: 'FCPS' },
   { id: 'combined', label: 'Combined', category: 'FCPS' },
-  {
-    id: 'outlier',
-    label: 'Outlier',
-    note: '(MRCP, CS, COG, CPCH)',
-    category: 'FCPS',
-  },
-  { id: 'bmdc-licensing', label: 'BMDC Licensing', category: 'MBBS' },
+  { id: 'bcs', label: 'BCS', category: 'BCS' },
 ]);
 
 /** Sidebar facet — the shape of a batch, independent of its subject. */
@@ -289,10 +283,10 @@ export const OTP_RESEND_SECONDS = 60;
 export const CONTACT = Object.freeze({
   phone: '01898-938981',
   phone2: '01898-938982',
-  whatsapp: import.meta.env?.VITE_WHATSAPP_NUMBER ?? '8801898938982',
+  whatsapp: import.meta.env?.VITE_WHATSAPP_NUMBER ?? '8801898938981',
   email: 'support@cprmedicalacademy.com',
-  address: 'Chokbazar Moti, Chattogram',
-  hours: 'Saturday – Thursday, 10:00 AM – 8:00 PM',
+  address: 'Moti Tower (5th Floor), Gulzar Mor, Chawkbazar, Chattogram. 4th floor by lift, on the right side of the EBL Bank ATM booth',
+  hours: 'Saturday – Thursday, 9:00 AM – 9:00 PM; Friday, 9:00 AM – 8:00 PM',
   facebookPage: 'https://www.facebook.com/cprmedicalacademy.ctg',
   facebookGroup: 'https://www.facebook.com/groups/1829895761124460',
   youtube: 'https://www.youtube.com/@cprmedicalacademy',

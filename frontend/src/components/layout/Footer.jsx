@@ -56,21 +56,22 @@ export default function Footer() {
 
           <div className="space-y-1 text-xs">
             <p>
-              <strong className="text-brand-900 dark:text-white">Helpline:</strong>{' '}
+              <strong className="text-brand-900 dark:text-white">Phone Numbers:</strong>{' '}
               <a
-                href="tel:+8801898938981"
+                href={`https://wa.me/${CONTACT.whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="transition-colors hover:text-brand-400"
               >
-                01898-938981
+                {CONTACT.phone} (WhatsApp)
               </a>
               {', '}
               <a
-                href="tel:+8801898938982"
+                href={`tel:+88${CONTACT.phone2.replace(/\D/g, '')}`}
                 className="transition-colors hover:text-brand-400"
               >
-                01898-938982
+                {CONTACT.phone2}
               </a>
-              <span className="text-stone-500 dark:text-brand-200"> (WhatsApp)</span>
             </p>
             <p>
               <strong className="text-brand-900 dark:text-white">Email:</strong>{' '}

@@ -17,6 +17,9 @@ const catalog = [
 ];
 
 test('built-in categories keep their slugs and labels; new ones get readable ones', () => {
+  assert.ok(catalogCategories([]).includes('BCS'));
+  assert.ok(BATCH_GROUPS.some(({ id, label, category }) => id === 'bcs' && label === 'BCS' && category === 'BCS'));
+  assert.equal(BATCH_GROUPS.some(({ id }) => ['outlier', 'bmdc-licensing'].includes(id)), false);
   assert.equal(categorySlug('FCPS'), 'fcps');
   assert.equal(categorySlug('Dental Surgery'), 'dental-surgery');
   assert.equal(categoryLabel('BCS'), 'BCS (Health) Preparation');
